@@ -1,5 +1,6 @@
 import json
 import os
+import random
 from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -100,6 +101,8 @@ def move_file_to_folder(drive_service, file_id, folder_id):
 
 
 def build_choice_question(question):
+    options = list(question["options"])
+    random.shuffle(options)
     return {
         "createItem": {
             "item": {
@@ -109,7 +112,8 @@ def build_choice_question(question):
                         "required": True,
                         "choiceQuestion": {
                             "type": "RADIO",
-                            "options": [{"value": opt} for opt in question["options"]],
+                            "options": [{"value": opt} for opt in options],
+                            "shuffle": True,
                         },
                         "grading": {
                             "pointValue": question["points"],

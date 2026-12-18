@@ -19,10 +19,12 @@ Cover the whole lesson, not only the first slides. One question per important id
 - Use the wording of the lesson so students recognize the concept. Do not add facts that are not in the material.
 - Prefer concrete checks: what a tag does, which attribute holds a value, what an analogy maps to, which option matches a definition from the slide.
 - Each question has exactly one correct answer and three plausible wrong answers. Wrong answers must be clearly false from the lesson, not trick wording.
-- The correct value must match one option character for character.
+- The correct value must match one option character for character. Write the correct option first in the list; `build_choice_question` shuffles the saved order and turns on option shuffling in the form, so the right answer is never always in the same position. Never reorder or shuffle in the quiz script.
 - `when_wrong` is one short sentence that states the right idea, in the same language as the slides. It is shown when the student misses the question.
-- Default to 5 points per question. Keep every question required.
-- Aim for a full activity quiz, on the order of the existing scripts (about 15–25 questions), scaled to how much material was sent. Do not pad with repeated questions.
+- The total of every quiz must always be exactly 100 points. Never ask the user about this.
+- Default to 20 questions at 5 points each. If the material calls for a different count, pick one that divides 100 evenly (10 × 10, 25 × 4, 50 × 2) or give some questions more points so the sum is still 100. Points must be whole numbers.
+- Before running the script, check that `sum(question["points"])` is 100. Keep every question required.
+- Aim for a full activity quiz of about 20 questions, scaled to how much material was sent. Do not pad with repeated questions; drop the most redundant one rather than lowering the total.
 
 ## How to build the form
 
@@ -75,13 +77,13 @@ def main():
 
     print("Adicionando perguntas...")
     form_service.forms().batchUpdate(formId=form_id, body={"requests": requests}).execute()
-    print(f"Quiz criado com {len(QUIZ_QUESTIONS)} perguntas ({len(QUIZ_QUESTIONS) * 5} pontos no total).")
+    print(f"Quiz criado com {len(QUIZ_QUESTIONS)} perguntas ({sum(question['points'] for question in QUIZ_QUESTIONS)} pontos no total).")
 
 if __name__ == "__main__":
     main()
 ```
 
-After writing the script, run it with `python criar_quiz_<topic>.py` and return the responder link and the edit link. The first run may open a browser for Google login; that is expected. Never print, commit, or rewrite `token.json`, `credentials.json`, or `client_secrets.json`.
+After writing the script, run it with `python criar_quiz_<topic>.py` and return the responder link and the edit link. Always show both links in the chat reply, in full and labeled ("Link para responder" and "Link para editar"), every time a form is created, even if the script already printed them in the terminal. The first run may open a browser for Google login; that is expected. Never print, commit, or rewrite `token.json`, `credentials.json`, or `client_secrets.json`.
 
 ## Scope
 
